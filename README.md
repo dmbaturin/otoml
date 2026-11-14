@@ -141,21 +141,38 @@ end
 module MyToml = Otoml.Base.Make (BigNumber) (Otoml.Base.StringDate)
 ```
 
-## Deviations from the TOML 1.0 specification
+## TOML specification compliance
 
-The default implementation is not fully compliant with the standard. These are the deviations:
+There are two implementation details at the moment that may be significant for specification compliance.
+
+### Supported integer range
+
+OTOML's support for integers  is _not_ compliant with TOML 1.0.0 because TOML 1.0.0 requires support for
+[64-bit signed integers](https://toml.io/en/v1.0.0#integer).
 
 >Arbitrary 64-bit signed integers (from −2^63 to 2^63−1) should be accepted and handled losslessly.
 >If an integer cannot be represented losslessly, an error must be thrown.
 
-The default implementation uses OCaml's native integer type, which is 63-bit on 64-bit architectures and 31-bit on 32-bit ones.
+However, it is compliant with TOML 1.1.0 because that version [relaxed the requirement](https://toml.io/en/v1.1.0#integer)
+and allowed implementations to support any integer sizes:
 
-Numbers greater than maximum representable values will cause generic parse errors
-(`string ... does not represent a valid integer/floating point number`).
-More precise error message for that case may be added in the future.
+>Implementations are free to support any integer size.
+>It's recommended that at least 64-bit signed integers (from −2^63 to 2^63−1) are accepted and handled losslessly.
+>If an integer cannot be represented losslessly, an error must be thrown.
 
->To unambiguously represent a specific instant in time, you may use an RFC 3339 formatted date-time with offset.
->Millisecond precision is required. Further precision of fractional seconds is implementation-specific.
+The default implementation uses OCaml's native integer type,
+which is 63-bit on 64-bit architectures, and 31-bit on 32-bit ones.
+
+Numbers greater than maximum representable values cause parse errors
+to the effect of `<value> is not a valid integer within the supported range`.
+
+### Time precision
+
+According to the [Offset Date-Time section](https://toml.io/en/v1.1.0#offset-date-time):
+
+>Implementations are required to support at least millisecond precision.
+>Additional digits of precision may be specified,
+>but if they exceed the supported precision then the extra digits must be truncated, not rounded.
 
 The default implementation does not interpret datetime values at all,
 only checks if they represent valid Gregorian dates and returns them as strings.
