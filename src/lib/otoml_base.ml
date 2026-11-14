@@ -132,7 +132,8 @@ module Make (N: TomlNumber) (D: TomlDate) = struct
           begin
             try N.int_of_string s
             with Failure _ ->
-              Printf.ksprintf type_error "string \"%s\" does not represent a valid integer"
+              Printf.ksprintf type_error "string \"%s\" does not represent a valid integer \
+                within the supported range"
               (Utils.escape_string s)
           end
 	| TomlBoolean b -> N.int_of_boolean b
@@ -151,7 +152,7 @@ module Make (N: TomlNumber) (D: TomlDate) = struct
           begin
             try N.float_of_string s
             with Failure _ -> Printf.ksprintf type_error
-              "string \"%s\" does not represent a valid floating point number"
+              "string \"%s\" does not represent a valid floating point number within the supported range"
               (Utils.escape_string s)
           end
         | TomlBoolean b -> N.float_of_boolean b
@@ -751,8 +752,22 @@ module Make (N: TomlNumber) (D: TomlDate) = struct
 
     let rec value_of_node n =
       match n with
-      | NodeInteger n -> TomlInteger (N.int_of_string n)
-      | NodeFloat x -> TomlFloat (N.float_of_string x)
+      | NodeInteger n ->
+        begin
+          try TomlInteger (N.int_of_string n)
+          with Failure _ ->
+            (* Node* constructors are not available to end users
+               so this value can only come from the lexer.
+               If the lexer decided it looked like a valid integer,
+               the only reason it may fail is that it's out of range. *)
+            Printf.ksprintf type_error "%s is not an integer within the supported range" n
+        end
+      | NodeFloat x ->
+        begin
+          try TomlFloat (N.float_of_string x)
+          with Failure _ ->
+            Printf.ksprintf type_error "%s is not a floating point number within the supported range" x
+        end
       | NodeString s -> TomlString s
       | NodeBoolean b -> TomlBoolean (bool_of_string b)
       | NodeOffsetDateTime dt -> TomlOffsetDateTime (D.offset_datetime_of_string dt)
