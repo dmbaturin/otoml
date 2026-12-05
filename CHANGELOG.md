@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.0.0
+
+### Breaking changes
+
+* As per TOML 1.1.0 standard, dates that aren't valid Gregorian dates
+  (like `1900-02-29`) are now rejected at the lexer level.
+  This makes OTOML (and TOML itself, for that matter)
+  unsuitable for applications that work with (Neo-)Julian calendars.
+
+### TOML 1.1.0 features
+
+* Inline tables now allow line breaks and trailing commas.
+* Support for `\e` and `\xHH` escape sequences.
+* Support for datetime values without seconds.
+
+### Bug fixes
+
+* Duplicate key exceptions in `from_channel` and `from_file` are handled correctly.
+* Keys that look like datetime values no longer cause errors.
+* An empty table array header now always creates an empty table
+  as the standard demands.
+* Clearer error messages when integers are outside the supported ranges.
+
+### Dependency changes
+
+* OTOML now uses built-in Unicode validation functions from OCaml 4.14
+  and no longer depends on `uutf`.
+* Compatibility with Menhir >= 20260112 is restored (thanks to Yiming Xiang).
+
 ## 1.0.5
 
 * Carriage return characters now work correctly in multi-line strings,

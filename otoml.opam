@@ -1,5 +1,5 @@
 opam-version: "2.0"
-version: "1.0.5"
+version: "2.0.0"
 maintainer: "daniil+opam@baturin.org"
 authors: ["Daniil Baturin <daniil+otoml@baturin.org>"]
 homepage: "https://github.com/dmbaturin/otoml"
@@ -24,11 +24,11 @@ depends: [
   "ounit2" {with-test}
   "odoc" {with-doc}
 ]
-synopsis: "TOML parsing, manipulation, and pretty-printing library (1.0.0-compliant)"
+synopsis: "TOML 1.1.0 parsing, manipulation, and pretty-printing library"
 description: """
 OTOML is a library for parsing, manipulating, and pretty-printing TOML files.
 
-* Fully 1.0.0-compliant.
+* Targets TOML 1.1.0.
 * No extra dependencies: default implementation uses native numbers and represents dates as strings.
 * Provides a functor for building alternative implementations: plug your own bignum and calendar libraries if required.
 * Informative parse error reporting.
